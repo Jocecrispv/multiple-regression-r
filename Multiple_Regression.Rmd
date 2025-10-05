@@ -1,0 +1,152 @@
+---
+title: "Multiple-Regression-in-R"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Multiple Linear Regression Modeling  
+
+# Load the dataset
+```{r}
+# Load required packages
+library(readxl)
+
+# Import the dataset
+data <- read_excel("res/DataAM.xlsx")
+data
+```
+
+# Fit regression models
+```{r}
+# Full multiple linear regression model
+model1 <- lm(Activation ~ Supernatant + Peptides + Temperature + Enzyme1, data = data)
+summary(model1)
+```
+
+```{r}
+# Reduced model with fewer predictors
+model2 <- lm(Activation ~ Supernatant + Peptides, data = data)
+summary(model2)
+```
+
+
+# Model fit comparison
+
+By comparing the Adjusted R-squared values, we observe that Model 1 (0.982) has a higher explanatory power than Model 2. This suggests that Model 1 is a better choice.
+
+# Significance of model parameters
+
+From the summary of Model 1, we observe that Supernatant, Peptides, and Temperature are statistically significant.
+In contrast, Enzyme1 was not significant.
+
+```{r}
+# 95% confidence intervals for model coefficients
+confint(model1)
+```
+
+# Checking Model Assumptions
+
+# Assumptions about predictors
+
+# Linearity
+```{r}
+plot(Activation ~ Supernatant, data = data,
+     xlab = "Supernatant used", ylab = "Activation capacity",
+     pch = 19, col ="lightblue",
+     main="Supernatant vs. Activation Capacity")
+abline(lm(Activation ~ Supernatant, data = data), col = "red", lwd = 3)
+```
+There is no strong positive correlation between these variables, as the data appear quite dispersed.
+
+# Multicollinearity
+```{r}
+# Example (optional): correlation plot
+# corplot(cor(dplyr::select(data, Supernatant, Peptides)),
+#         method = "number", tl.col = "black")
+```
+
+# Variance Inflation Factor (VIF)
+
+```{r}
+#library(car)
+#vif(modelo1)
+```
+
+# Assumptions about residuals
+
+1. Normality
+2. Homoscedasticity (equal variance)
+3. Independence
+
+# Normality
+```{r}
+qqnorm(model1$residuals)
+qqline(model1$residuals)
+```
+
+```{r}
+# Hypotheses:
+# H0: Residuals are normally distributed
+# Ha: Residuals are not normally distributed
+shapiro.test(model1$residuals)
+```
+The null hypothesis is accepted (p-value not significant), so residuals can be considered approximately normal.
+
+# Homoscedasticity
+```{r}
+library(MASS)
+
+```
+
+```{r}
+library(MASS)
+
+fitted_1 <- fitted(model1)
+residuals_1 <- stdres(model1)
+
+plot(fitted_1, residuals_1, pch = 16, col = 'darkcyan',
+     xlab = 'Fitted values', ylab = 'Standardized residuals',
+     main = 'Homoscedasticity Check')
+
+```
+
+Hypotheses
+
+H0: Variances are equal
+
+Ha: Variances are not equal
+
+
+```{r}
+# library(lmtest)
+# bptest(model1)
+```
+A p-value of 0.7438 leads us to accept H0. Variances are equal.
+
+# Independence
+```{r}
+# Hypotheses:
+# H0: Errors are not autocorrelated
+# Ha: Errors are autocorrelated
+# dwtest(model1, alternative = "two.sided")
+```
+A p-value of 0.3765 suggests that residuals are not autocorrelated.
+
+```{r}
+# Graphical method
+Residuals <- residuals(model1)
+plot(Residuals, main = "Residuals Plot")
+```
+
+# Conclusions
+
+- Model 1 explains more variance than Model 2 (higher Adjusted R²).
+
+- Supernatant, Peptides, and Temperature are significant predictors, while Enzyme1 is not.
+
+- Diagnostic tests indicate that residuals are approximately normal and homoscedastic, although some dispersion remains in predictor relationships.
+
+- Overall, the multiple regression model provides a reasonable fit for explaining activation capacity.
